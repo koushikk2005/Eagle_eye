@@ -47,6 +47,20 @@ streamlit run network_phishing_toolkit\app.py
 
 Open the URL shown by Streamlit, normally `http://localhost:8501`.
 
+## Deploy to Streamlit Community Cloud
+
+The GitHub repository is ready to deploy:
+
+1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) with GitHub.
+2. Select **Create app**, then choose `koushikk2005/Eagle_eye` and the `main` branch.
+3. Set **Main file path** to `network_phishing_toolkit/app.py`.
+4. In **Advanced settings**, choose Python 3.11, then deploy.
+
+Community Cloud finds the app dependencies in
+`network_phishing_toolkit/requirements.txt`. The root `packages.txt` installs TShark
+for optional PCAP/PCAPNG uploads. Without TShark, the rest of the app can still use
+the included synthetic sample traffic.
+
 ## TShark and Wireshark
 
 Install Wireshark from the official installer and enable TShark. TShark is optional: the application loads the included synthetic CSV data if it is unavailable.
