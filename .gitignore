@@ -1,0 +1,10 @@
+.venv/
+**/__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Keep captured network traffic and Wireshark screenshots local.
+network_phishing_toolkit/evidence/*.pcap
+network_phishing_toolkit/evidence/*.pcapng
+network_phishing_toolkit/wireshark-screenshot/
+network_phishing_toolkit/docs/project_report.pdf
