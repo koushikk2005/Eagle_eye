@@ -6,8 +6,8 @@ ASSETS_DIR = BASE_DIR / "assets"
 DOCS_DIR = BASE_DIR / "docs"
 
 THEME = {
-    "navy": "#08111F",
-    "panel": "#101C2C",
+    "navy": "#07111F",
+    "panel": "#12263A",
     "cyan": "#35C8FF",
     "blue": "#3B82F6",
     "green": "#36D399",

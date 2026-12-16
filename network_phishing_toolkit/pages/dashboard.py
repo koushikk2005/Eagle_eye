@@ -35,7 +35,21 @@ def _traffic_label(frame):
 
 
 def render():
-    st.title("Security Operations Overview")
+    st.title("Eagle Eye — Security Operations Overview")
+    st.markdown(
+        """
+        <div class="dashboard-hero">
+            <div>
+                <div class="eyebrow">Eagle Eye Intelligence Platform</div>
+                <div style="font-family: Manrope, sans-serif; font-size: 1.25rem; font-weight: 700;">
+                    Live security operations overview
+                </div>
+            </div>
+            <div class="hero-status"><span class="status-dot"></span>Defensive monitoring active</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     frame = st.session_state.get("traffic_frame")
     if frame is None or not isinstance(frame, pd.DataFrame):
         frame = load_sample_traffic()

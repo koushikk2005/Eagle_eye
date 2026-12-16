@@ -1,0 +1,361 @@
+DEFENSIVE CYBERSECURITY PROJECT REPORT
+
+Eagle Eye
+
+Network Traffic, HTTPS and Phishing
+Awareness Toolkit
+
+TRAFFIC EVIDENCE SOURCE
+
+Actual uploaded capture parsed locally with TShark
+
+REPORT DATE
+
+December 2026
+
+Provenance Note: This offline educational report uses only the supplied dataframe and the toolkit's explicitly labelled synthetic
+demonstration data when no dataframe is provided.
+Eagle Eye                                     Defensive Cybersecurity Project Report
+
+Contents                                                                            3
+                                                                                    3
+1. Abstract                                                                         3
+2. Introduction                                                                     3
+3. Problem Statement                                                                3
+4. Objectives                                                                       3
+5. Tools and Technologies                                                           3
+6. Architecture                                                                     3
+7. Methodology                                                                      5
+8. Experimental Results                                                             5
+9. HTTP versus HTTPS Comparison                                                     6
+10. Sanitised Packet Details                                                        6
+11. Wireshark Display Filters                                                       6
+12. Screenshot Evidence and Capture Guidance                                        7
+13. Annotated Fictional Phishing Scenarios                                          7
+14. Security Recommendations                                                        7
+15. Limitations                                                                     7
+16. Conclusion                                                                      8
+17. References
+Appendix A: Wireshark Screenshot Evidence
+
+                                              Page 2
+Eagle Eye  Defensive Cybersecurity Project Report
+
+1. Abstract
+
+Eagle Eye is an offline defensive learning application designed to build practical network and
+social-engineering literacy. It displays labelled packet records, parses authorised captures locally via TShark,
+contrasts HTTP and HTTPS metadata exposure, and guides learners through three fictional phishing
+scenarios to sharpen recognition of suspicious messages.
+
+2. Introduction
+
+Different network protocols reveal varying levels of metadata during communication. At the same time,
+learners need to spot social-engineering cues without treating automated checks as proof of malicious intent.
+Eagle Eye brings together packet-level inspection and everyday employee awareness in a single educational
+workflow.
+
+3. Problem Statement
+
+Training environments must help learners understand protocol behaviour while safeguarding identifying
+details, separating captured evidence from synthetic demonstration rows, and avoiding overstating what
+encrypted traffic metadata or rule-based phishing checks can prove.
+
+4. Objectives
+
+• Visualise packet and protocol fields from supplied captures.
+• Clarify differences in visibility between HTTP and HTTPS.
+• Present transparent, non-definitive indicators for spotting phishing attempts.
+• Promote authorised capture practices, sanitised reporting, and prudent employee responses.
+
+5. Tools and Technologies
+
+Eagle Eye is built with Python, Streamlit, Pandas, Plotly, TShark/Wireshark, and ReportLab. Its phishing
+analyser runs locally using clear heuristic rules and makes no external network requests.
+
+6. Architecture
+
+Navigation in Streamlit routes to modular pages. Packet processing reads uploaded PCAP or PCAPNG files
+through local TShark and sanitises IP addresses. Pandas dataframes supply the dashboard views and report
+summaries, while fictional sample messages power the offline phishing analyser and awareness modules.
+
+7. Methodology
+
+Users can select the bundled synthetic CSV or upload an authorised capture. Uploaded captures are parsed
+by TShark without falling back to sample rows when errors occur. Protocol counts and observations in this
+report come from the dataframe passed into Eagle Eye, with IP addresses masked in packet details and
+phishing outputs framed as rule-based indicators rather than final verdicts.
+
+8. Experimental Results
+
+Dataset Classification: Actual uploaded capture parsed locally with TShark
+
+Actual packet figures are reported only when an actual uploaded capture dataframe is supplied; synthetic or
+provenance-unknown records are clearly labelled and are never presented as real network measurements.
+
+                                                                                              Page 3
+Eagle Eye                                                                   Defensive Cybersecurity Project Report
+                                                                                                        549 (74.4%)
+Protocol Distribution (Packet Rows)
+
+                 TCP                      96 (13.0%)
+        HTTPS/TLS                54 (7.3%)
+                         19 (2.6%)
+                 DNS     18 (2.4%)
+                 UDP  2 (0.3%)
+               HTTP
+                ICMP
+
+Table 1. Protocol distribution                                 Packet Rows                        Share
+ Protocol                                                      549                                74.4%
+ TCP                                                           96                                 13.0%
+ HTTPS/TLS                                                     54                                 7.3%
+ DNS                                                           19                                 2.6%
+ UDP                                                           18                                 2.4%
+ HTTP                                                          2                                  0.3%
+ ICMP                                                          738                                100%
+ Total
+
+Network Observations
+
+Table 2. Network observations
+
+Protocol / Field      Observation                              Meaning                            Limitation
+
+DNS /                 54 DNS-labelled packet row(s); query     DNS query fields can reveal        Capture filters, encrypted
+dns.qry.name          field value(s): geover.prod.do.dsp.mp.   requested hostnames and help       DNS, missing responses, or
+                      microsoft.com, _dosvc._tcp.local,        trace name resolution              absent fields can obscure
+                      cp601.prod.do.dsp.mp.microsoft.com                                          lookups
+
+TCP / flags and       646 TCP/transport row(s); SYN flag       TCP ports and SYN/ACK flags        Partial captures may drop
+ports                 on 0 row(s), ACK flag on 0 row(s)        can indicate connection setup      handshake packets; counts
+                      where flags were extracted               and transport activity             alone do not prove session
+                                                                                                  completion
+
+HTTP / method and 18 HTTP-labelled row(s); methods:            Visible HTTP methods and           Does not confirm a full
+                                                               status codes reflect observed      exchange or expose complete
+status                GET; status codes: 206                   request/response metadata          application context
+
+TLS / handshake       96 TLS/HTTPS-labelled row(s);            TLS handshake metadata             Partial captures can miss
+                      handshake type(s): 1, 2, 11, 22, 12, 14  indicates connection negotiation;  handshake messages; a TLS
+                                                               encrypted payload is not           label alone does not establish
+                                                               inspected                          trust or safety
+
+Packet endpoints /    738 packet row(s) supplied; sanitised    Sanitised endpoint and protocol    Masked IPs and endpoint
+protocol              endpoint examples: [sanitized] ->        fields give a bounded view of      metadata alone cannot
+                      [sanitized] (TCP); [sanitized] ->        traffic paths                      identify users or explain intent
+                      [sanitized] (TCP); [sanitized] ->
+                      [sanitized] (TCP)
+
+Note on TCP flags: the zero SYN and ACK counts above reflect the extracted fields only. Figure 2 shows SYN,
+SYN-ACK and ACK packets in the same capture, so the zeros should not be read as an absence of TCP handshakes.
+
+                                                                                                              Page 4
+Eagle Eye                                                                                   Defensive Cybersecurity Project Report
+
+9. HTTP versus HTTPS Comparison
+
+Table 3. Visibility comparison
+
+Feature                         HTTP                                             HTTPS/TLS
+Observed packet rows
+Application content             18                                               96
+Network metadata
+                                May be readable in an unencrypted capture        Protected by TLS; Eagle Eye does not decrypt it
+Interpretation limit
+                                Endpoints, ports, timing, and sizes may be       Endpoints, ports, timing, and sizes may remain
+                                visible                                          visible
+
+                                A method or status field alone does not prove a  A TLS label does not prove site trustworthiness
+                                complete transaction                             or proper configuration
+
+10. Sanitised Packet Details
+
+First 20 packet rows. A dash marks a field with no value.
+
+Table 4. Sanitised packet details (IP addresses masked)
+
+No.        Time-      Source IP  Dest. IP Src Port Dst Port       Protocol       DNS Query   HTTP   HTTP Status  TLS Hand-
+                                                                                            Method                  shake
+           stamp                                                     TCP               —                   —           —
+                                                                     TCP               —       —           —           —
+1    0.000000000      [masked]   [masked]  443           50233       TCP               —       —           —           —
+                                                                     TCP               —       —           —           —
+2    0.000001400      [masked]   [masked]  443           50233       TCP               —       —           —           —
+                                                                HTTPS/TLS              —       —           —           —
+3    0.000002200      [masked]   [masked]  443           50233       TCP               —       —           —           —
+                                                                     TCP               —       —           —           —
+4    0.000003300      [masked]   [masked]  443           50233       TCP               —       —           —           —
+                                                                HTTPS/TLS              —       —           —           —
+5    0.000004100      [masked]   [masked]  443           50233       TCP               —       —           —           —
+                                                                HTTPS/TLS              —       —           —           —
+6    0.000005800      [masked]   [masked]  443           50233  HTTPS/TLS              —       —           —           —
+                                                                     TCP               —       —           —           —
+7    0.000007200      [masked]   [masked]  443           50233       TCP               —       —           —           —
+                                                                     TCP               —       —           —           —
+8    0.000009100      [masked]   [masked]  443           50233       TCP               —       —           —           —
+                                                                     TCP               —       —           —           —
+9    0.000010800      [masked]   [masked]  443           50233       TCP               —       —           —           —
+                                                                     TCP               —       —           —           —
+10   0.000012200      [masked]   [masked]  443           50233                                 —
+
+11   0.000200900      [masked]   [masked]  50233         443
+
+12   0.106483100      [masked]   [masked]  50233         443
+
+13   0.106624000      [masked]   [masked]  50233         443
+
+14   0.106624000      [masked]   [masked]  50233         443
+
+15   0.106624000      [masked]   [masked]  50233         443
+
+16   0.106624000      [masked]   [masked]  50233         443
+
+17   0.106624000      [masked]   [masked]  50233         443
+
+18   0.106624000      [masked]   [masked]  50233         443
+
+19   0.106624000      [masked]   [masked]  50233         443
+
+20   0.106624000      [masked]   [masked]  50233         443
+
+                                                                                                                 Page 5
+Eagle Eye                                                                    Defensive Cybersecurity Project Report
+
+11. Wireshark Display Filters
+
+Table 5. Display filters
+
+Filter                                     Use
+dns                                        Review DNS queries and responses
+tcp                                        Review TCP packets and connection flags
+http                                       Review visible HTTP requests and responses
+tls                                        Review TLS handshake metadata; payload remains encrypted
+tcp.port == 80/tcp.port == 443             Filter common HTTP/HTTPS transport ports; port alone does not prove
+                                           application protocol
+tls.handshake.type == 1                    Find TLS ClientHello messages
+dns.qry.name                               Inspect packets containing a DNS query name
+
+12. Screenshot Evidence and Capture Guidance
+
+Redacted Wireshark screenshots of the DNS, TCP, TLS and HTTP filters are provided in Appendix A.
+
+For a controlled test, start a local HTTP server (for example, python -m http.server 8000) and open
+http://localhost:8000, capturing only the loopback interface or a network you control. For HTTPS, use a local
+HTTPS test endpoint or an approved test site on an authorised interface without intercepting or decrypting
+third-party traffic, and stop captures promptly while retaining only relevant packets.
+
+Table 6. Evidence items to capture
+
+Evidence Item             What to Capture                           Observation to Record
+
+DNS query                 A local test hostname lookup; filter dns  Query name, response presence, and whether both
+                                                                    directions appear in the capture
+
+TCP handshake             A new local test connection; filter tcp.flags.syn SYN/SYN-ACK/ACK visibility and any missing
+
+                          == 1 or tcp                               packets
+
+HTTP request              Request to the authorised local HTTP server; Visible method, host/path, and response status if
+
+                          filter http                               present
+
+TLS handshake             Authorised HTTPS setup; filter tls        ClientHello/ServerHello metadata; do not claim
+                                                                    encrypted content is readable
+
+HTTP/HTTPS comparison Matching test actions captured separately     Metadata visible in each trace and capture
+                                                                    limitations
+
+Observation Log: Record capture date/time, interface, filter, authorised test action, packet numbers,
+observed fields, screenshot filename, and any redactions—leaving fields blank until measured.
+
+13. Annotated Fictional Phishing Scenarios
+
+1. Account Security Warning
+
+Sender                    Security Team <alerts@account-secure.example>
+
+Fictional Message         URGENT: Your account will be suspended immediately. Verify your password within 24 hours
+                          using this account login link: http://verify-account.example-secure.test/login
+
+Warning Signs             Urgent threat of suspension; requests password verification; suspicious login link; sender domain
+                          does not match a verified organisation
+
+Recommended               Do not open the link or enter credentials. Navigate to the organisation's official portal independently
+Response                  and report the message to IT.
+
+                                                                                                                    Page 6
+Eagle Eye                                                              Defensive Cybersecurity Project Report
+
+2. Delivery Notification  Parcel Desk <updates@delivery-alert.example>
+Sender
+Fictional Message         Your parcel could not be delivered. Action required: pay a 2.99 processing fee at
+                          http://tracking.example-delivery.test before 18:00.
+Warning Signs
+                          Unexpected payment request; strict deadline; suspicious tracking link; unverified delivery sender
+Recommended               domain
+Response
+                          Do not pay or follow the link. Verify parcel status through the carrier's official app or website and
+                          report suspicious messages.
+
+3. Document Sharing Request
+
+Sender                    Human Resources <hr@document-share.example>
+
+Fictional Message         Kindly sign in with your company password to review the attached confidential document:
+                          http://secure-document.example-share.test.
+
+Warning Signs             Unexpected shared document; suspicious attachment-style prompt; false organisation identity;
+                          requests company credentials
+
+Recommended               Do not sign in. Confirm the request with HR via an official channel and report it to IT.
+Response
+
+14. Security Recommendations
+
+Deploy MFA, email and DNS filtering, endpoint protection, properly configured TLS, network monitoring, least
+privilege, and centralised logging. Train employees to verify sender domains and unusual payment prompts
+independently, avoid sharing passwords or OTPs, and report suspicious messages through approved
+channels.
+
+15. Limitations
+
+TShark must be installed for PCAP analysis. Captures can be partial, malformed, or missing protocol fields,
+and sanitised IP addresses constrain endpoint-level interpretation. TLS application payloads are not
+decrypted, synthetic data is not experimental evidence, and phishing heuristics can yield false positives or
+false negatives without proving sender legitimacy.
+
+16. Conclusion
+
+Eagle Eye bridges technical controls and human awareness: observations from authorised captures clarify
+what network metadata can show, while disciplined verification and reporting support effective responses to
+social engineering. Neither packet metadata nor heuristic scores can replace sound security controls and
+human judgement.
+
+17. References
+
+[1] Wireshark User's Guide and Display Filter Reference
+[2] NIST Cybersecurity Framework 2.0
+[3] CISA guidance on phishing recognition and reporting
+[4] OWASP TLS Cheat Sheet
+[5] Python, Pandas, Streamlit, and ReportLab documentation
+
+                                                                                                                    Page 7
+Eagle Eye                                                                                                                 Defensive Cybersecurity Project Report
+
+Appendix A: Wireshark Screenshot Evidence
+
+Figure 1. DNS filter. Queries and responses for Microsoft, Windows Update and test hostnames. IP addresses are redacted.
+
+                                                                                                                          Page 8
+Eagle Eye  Defensive Cybersecurity Project Report
+
+Figure 2. TCP filter. SYN, SYN-ACK, ACK and FIN packets, with retransmissions and an uncaptured segment. IP addresses are redacted.
+                                                                                                                                                                                                                                                                          Page 9
+Eagle Eye                                                                                                                                Defensive Cybersecurity Project Report
+
+Figure 3. TLS filter. TLSv1.2 ClientHello (with SNI), ServerHello, certificate and application data records. IP addresses are redacted.
+Figure 4. HTTP filter. A GET request (packet 173) and a 206 Partial Content response (packet 555). IP addresses are redacted.
+
+                                                                                                                                         Page 10
+

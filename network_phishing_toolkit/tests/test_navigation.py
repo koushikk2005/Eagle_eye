@@ -5,7 +5,7 @@ from streamlit.testing.v1 import AppTest
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 PAGES = {
-    "pages/dashboard.py": "Security Operations Overview",
+    "pages/dashboard.py": "Eagle Eye — Security Operations Overview",
     "pages/traffic_analysis.py": "Network Traffic Analysis",
     "pages/http_https.py": "HTTP vs HTTPS Analysis",
     "pages/phishing_analyzer.py": "Phishing Message Analyzer",
